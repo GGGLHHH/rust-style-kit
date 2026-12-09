@@ -1,0 +1,22 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Shellcheck
+        run: shellcheck -S warning skills/rust-style/scripts/*.sh tests/*.sh
+      # 用当前稳定版:clippy 改名或废弃了某条 lint,这里先红,而不是等用它的项目红。
+      - name: Install toolchain
+        run: rustup toolchain install stable --profile minimal --component clippy,rustfmt && rustup default stable
+      - name: Test
+        run: bash tests/run.sh

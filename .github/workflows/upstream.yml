@@ -1,0 +1,24 @@
+name: Upstream guide
+
+# 指南更新了就变红(失败的定时任务 GitHub 会发邮件)。顺便用最新的 clippy 再跑一遍测试。
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 1 1 * *'
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install toolchain
+        run: rustup toolchain install stable --profile minimal --component clippy,rustfmt && rustup default stable
+      - name: Test against the latest clippy
+        run: bash tests/run.sh
+      - name: Guide changes
+        run: bash tests/check-upstream.sh
+        env:
+          GITHUB_TOKEN: ${{ github.token }}

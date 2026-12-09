@@ -1,0 +1,9 @@
+{
+  "name": "rust-style-kit",
+  "version": "0.1.0",
+  "description": "Rust 代码规范:Google Rust 风格指南的 lint 配置,加上 clippy 查不出来、要靠判断的那一半。",
+  "author": {
+    "name": "GGGLHHH"
+  },
+  "license": "MIT"
+}
