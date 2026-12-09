@@ -88,6 +88,22 @@ check "没装过就 --check" 1 "$(code bash "$APPLY" --check "$work/fresh")"
 mkdir "$work/empty"
 check "不是 Rust 项目" 1 "$(code bash "$APPLY" --app "$work/empty")"
 
+echo "▶ 架构测试模板(rust-hexagonal)"
+a="$work/arch"
+mkdir -p "$a/tests" "$a/src/billing/adapters"
+printf '[package]\nname = "arch"\nversion = "0.1.0"\nedition = "2024"\n' >"$a/Cargo.toml"
+printf '//! 组合根\nfn main() {}\n' >"$a/src/main.rs"
+printf 'use sqlx::PgPool;\n' >"$a/src/billing/adapters/pg_invoice_repository.rs"
+printf '//! 用例\n' >"$a/src/billing/billing_service.rs"
+cp "$ROOT/skills/rust-hexagonal/template/architecture.rs" "$a/tests/"
+bash "$APPLY" --app "$a" >/dev/null
+check "照布局写的通过" 0 "$(cd "$a" && code cargo test --offline --test architecture)"
+check "  模板本身没有警告" 0 "$(cd "$a" && code cargo clippy --offline --all-targets -- -D warnings)"
+check "  模板本身的格式" 0 "$(cd "$a" && code cargo fmt -- --check)"
+printf 'use sqlx::PgPool;\n' >"$a/src/billing/billing_service.rs"
+check "核心里用了 sqlx 就红" 101 "$(cd "$a" && code cargo test --offline --test architecture)"
+check "  指出是哪个文件哪一行" 1 "$(grep -c 'billing/billing_service.rs:1' "$work/out")"
+
 echo
 [ "$fails" -eq 0 ] || { echo "❌ $fails 项失败"; exit 1; }
 echo "✅ 全部通过"

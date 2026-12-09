@@ -9,7 +9,7 @@
     {
       "name": "rust-style-kit",
       "source": "./",
-      "description": "Rust 代码规范:lint 配置 + 编码代理用的 skill"
+      "description": "Rust 代码规范:lint 配置 + 风格和六边形架构的 skill"
     }
   ]
 }
