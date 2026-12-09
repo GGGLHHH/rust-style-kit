@@ -71,7 +71,7 @@ while read -r header; do
 done < <(outside Cargo.toml | grep -oE "^\[$TABLE(\.(rust|clippy))?\]" | { [ "$TABLE" = lints ] && cat || grep -v '^\[lints\]'; } || true)
 for f in clippy.toml rustfmt.toml; do
   while read -r key; do
-    if outside "$f" | grep -qE "^$key *="; then conflicts+=("$f 已有 $key:删掉你的那一行(规范里有同一项)"); fi
+    if grep -qE "^$key *=" <<<"$(outside "$f")"; then conflicts+=("$f 已有 $key:删掉你的那一行(规范里有同一项)"); fi
   done < <(sed -n 's/^\([a-z_-]*\) *=.*/\1/p' "$TEMPLATE/$f")
 done
 for f in .clippy.toml .rustfmt.toml; do [ ! -f "$f" ] || conflicts+=("有 $f:改名成 ${f#.},两个同时存在时只有一个生效"); done

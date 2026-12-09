@@ -7,7 +7,8 @@ read -r known date <GUIDE_VERSION
 api=https://api.github.com/repos/google/styleguide
 auth=()
 [ -z "${GITHUB_TOKEN:-}" ] || auth=(-H "Authorization: Bearer $GITHUB_TOKEN")
-latest="$(curl -fsSL ${auth[@]+"${auth[@]}"} "$api/commits?path=rustguide.md&per_page=1" | grep -m 1 -oE '"sha": *"[0-9a-f]{40}"' | grep -oE '[0-9a-f]{40}')"
+response="$(curl -fsSL ${auth[@]+"${auth[@]}"} "$api/commits?path=rustguide.md&per_page=1")"
+latest="$(grep -m 1 -oE '"sha": *"[0-9a-f]{40}"' <<<"$response" | grep -oE '[0-9a-f]{40}')"
 if [ "$latest" = "$known" ]; then echo "✅ 指南没有更新($date)"; exit 0; fi
 raw=https://raw.githubusercontent.com/google/styleguide
 echo "指南更新了:$known → $latest"
